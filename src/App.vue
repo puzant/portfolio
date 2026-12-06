@@ -25,7 +25,7 @@
 </template>
 
 <script setup>
-import { onMounted, onUnmounted, onUpdated, nextTick, ref, computed } from 'vue'
+import { onMounted, onUnmounted, ref, computed } from 'vue'
 import AppNavigation from '@/components/AppNavigation.vue'
 import VerticalAppNavigation from '@/components/VerticalAppNavigation.vue'
 // import SideBar from '@/components/Sidebar.vue'
@@ -83,48 +83,79 @@ async function fetchData() {
   }
 }
 
-const observed = new WeakSet()
+let navObserver = null
 
 function setupObserver() {
+  if (observer) observer.disconnect()
+  if (navObserver) navObserver.disconnect()
+
+  navObserver = new IntersectionObserver(([entry]) => {
+    if (!entry) return
+    if (!entry.isIntersecting) {
+      verticalNavigationRef.value?.$el.classList.remove('hidden')
+      verticalNavigationRef.value?.$el.classList.add('fade-in')
+    } else {
+      verticalNavigationRef.value?.$el.classList.remove('fade-in', 'no-translate')
+      verticalNavigationRef.value?.$el.classList.add('hidden')
+    }
+  }, { threshold: 0 })
+
   observer = new IntersectionObserver((entries) => {
     for (const entry of entries) {
-      if (!entry.isIntersecting && entry.target.id === 'navbar') {
-        verticalNavigationRef.value.$el.classList.remove('hidden')
-        verticalNavigationRef.value.$el.classList.add('fade-in')
-      } else if (entry.isIntersecting && entry.target.id === 'navbar') {
-        verticalNavigationRef.value.$el.classList.remove('fade-in', 'no-translate')
-        verticalNavigationRef.value.$el.classList.add('hidden')
-      }
-      
-      //  apply for other sections
-      if (entry.isIntersecting && entry.target.id !== 'verticalNavigation' && entry.target.id !== 'navbar') {
-        entry.target.classList.add('fade-in')
-        viewedSection.value = '#' + entry.target.id
-      }
+      if (!entry.isIntersecting) continue
+      entry.target.classList.add('fade-in')
+      viewedSection.value = '#' + entry.target.id
     }
-  },{ threshold: .2 });
+  }, { rootMargin: '-20% 0px -55% 0px', threshold: 0 })
+
+  const navEl = navigationRef.value?.$el ?? navigationRef.value
+  if (navEl && navEl.nodeType === 1) navObserver.observe(navEl)
 
   refs.forEach(ref => {
-    const el = ref.value?.$el ?? ref.value 
-    if (el && el.nodeType === 1 && !observed.has(el)) {
-      observer.observe(el)
-      observed.add(el)
+    const el = ref.value?.$el ?? ref.value
+    if (!el || el.nodeType !== 1) return
+    if (el.id === 'navbar' || el.id === 'verticalNavigation') return
+    observer.observe(el)
+  })
+
+  syncSectionState()
+}
+
+const sectionIds = ['about', 'services', 'caseStudies', 'projects', 'stories', 'contact']
+
+function getSections() {
+  return sectionIds.map(id => document.getElementById(id)).filter(Boolean)
+}
+
+function syncSectionState() {
+  const viewportHeight = window.innerHeight
+  const line = viewportHeight * 0.4
+  let activeId = null
+
+  getSections().forEach(el => {
+    const rect = el.getBoundingClientRect()
+
+    // Reveal anything currently on screen so it's visible on first paint
+    if (rect.top < viewportHeight && rect.bottom > 0) {
+      el.classList.add('fade-in')
     }
-  });
+
+    // Last section whose top has crossed the reference line is the active one
+    if (rect.top <= line) activeId = el.id
+  })
+
+  viewedSection.value = '#' + (activeId || sectionIds[0])
 }
 
 onMounted(async () => {
+  setupObserver()
   await fetchData()
-  setupObserver()
-})
-
-onUpdated(async () => {
-  await nextTick()
-  setupObserver()
+  syncSectionState()
 })
 
 onUnmounted(() => {
-  observer.disconnect()
+  observer?.disconnect()
+  navObserver?.disconnect()
 })
 
 const placeholderOrImages = computed(() => {

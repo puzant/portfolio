@@ -39,7 +39,7 @@
           <img v-else class="loading-indicator" src="@/assets/icons/loading-indicator.svg" alt="loading indicator">
         </button>
 
-        <p v-if="contactStatusMessage">{{ contactStatusMessage }}</p>
+        <p class="contact-status-message" v-if="contactStatusMessage">{{ contactStatusMessage }}</p>
       </form>
 
       <aside class="contact-side">
@@ -79,7 +79,6 @@ export default {
     return {
       isSending: false,
       contactStatusMessage: '',
-      hasSubmitted: false,
       formData: {
         firstName: '',
         lastName: '',
@@ -92,24 +91,10 @@ export default {
         email: { message: '', invalid: true },
         message: { message: '', invalid: true },
       },
-      isClearingForm: false,
       statusMessage: ''
     }
   },
-  watch: {
-    'formData.firstName'() {
-      if (this.hasSubmitted && !this.isClearingForm) this.validateFirstName()
-    },
-    'formData.lastName'() {
-      if (this.hasSubmitted && !this.isClearingForm) this.validateLastName()
-    },
-    'formData.email'() {
-      if (this.hasSubmitted && !this.isClearingForm) this.validateEmeail()
-    },
-    'formData.message'() {
-      if (this.hasSubmitted && !this.isClearingForm) this.validateMessage()
-    }
-  },
+  watch: {},
   computed: {
     isFormValid() {
       return Object.values(this.errors).every(error => !error.invalid);
@@ -163,7 +148,6 @@ export default {
     },
 
     async handleSubmit() {
-      this.hasSubmitted = true
       this.contactStatusMessage = ''
 
       this.validateFirstName()
@@ -198,7 +182,6 @@ export default {
           this.contactStatusMessage = 'Something went wrong. Please try again in a moment.'
         })
       .finally(() => {
-        this.isClearingForm = true
         this.isSending = false
 
         this.formData.firstName = ''
@@ -206,11 +189,6 @@ export default {
         this.formData.email = ''
         this.formData.message = ''
         this.resetErrors()
-        this.hasSubmitted = false
-
-        this.$nextTick(() => {
-          this.isClearingForm = false
-        });
       })
     },
   }
@@ -224,6 +202,10 @@ export default {
   opacity: 0;
   .title {
     @include sectionTitle;
+  }
+
+  .contact-status-message {
+    color: $error;
   }
 
   .contact-layout {
@@ -385,6 +367,7 @@ export default {
     .subject {
       display: flex;
       flex-direction: column;
+      margin: 20px 0;
       gap: 10px;
 
       label {

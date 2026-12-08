@@ -33,7 +33,7 @@
           <p>CONSULTANT</p>
         </div>
 
-        <p class="container__intro">
+        <p class="container__intro" data-cms-key="home.main.description">
           I help founders and product teams make confident technical decisions — from untangling
           legacy systems to scaling architecture and shipping products that last. Six years of
           hands-on engineering across React, Vue, PHP and Node.js.

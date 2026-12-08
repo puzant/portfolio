@@ -38,6 +38,7 @@ import MyPublications from '@/components/MyPublications.vue'
 import TravelImages from '@/components/TravelImages.vue'
 import CaseStudies from '@/components/CaseStudies.vue'
 import ConsultingServices from '@/components/ConsultingServices.vue'
+import { applyContentBlocks } from '@/cms/contentAdapter'
 
 const navigationRef = ref(null)
 const verticalNavigationRef = ref(null)
@@ -149,7 +150,10 @@ function syncSectionState() {
 
 onMounted(async () => {
   setupObserver()
-  await fetchData()
+  await Promise.all([
+    fetchData(),
+    applyContentBlocks({ url: `${process.env.VUE_APP_API_URL}/v1/content` })
+  ])
   syncSectionState()
 })
 

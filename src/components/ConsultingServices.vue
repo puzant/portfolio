@@ -5,7 +5,7 @@
       <p>OFFER</p>
     </div>
 
-    <p class="intro">
+    <p class="intro" data-cms-key="home.offer.description">
       I work with founders and product teams at the point where technical decisions start
       affecting the business. Choose the engagement that fits — or just tell me what you're
       dealing with.

@@ -1,4 +1,2 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://puzant.netlify.app/sitemap.xml
+User-Agent: *
+Disallow:

@@ -66,10 +66,10 @@ async function fetchData() {
   try {
     loading.value = true
     const [projectsRes, publicationsRes, travelImagesRes, caseStudiesRes] = await Promise.all([
-      fetch(`${process.env.VUE_APP_API_URL}/v1/projects`).then(res => res.json()),
-      fetch(`${process.env.VUE_APP_API_URL}/v1/publications`).then(res => res.json()),
-      fetch(`${process.env.VUE_APP_API_URL}/v1/travel-images`).then(res => res.json()),
-      fetch(`${process.env.VUE_APP_API_URL}/v1/case-studies`).then(res => res.json())
+      fetch(`${process.env.NUXT_PUBLIC_API_URL}/v1/projects`).then(res => res.json()),
+      fetch(`${process.env.NUXT_PUBLIC_API_URL}/v1/publications`).then(res => res.json()),
+      fetch(`${process.env.NUXT_PUBLIC_API_URL}/v1/travel-images`).then(res => res.json()),
+      fetch(`${process.env.NUXT_PUBLIC_API_URL}/v1/case-studies`).then(res => res.json())
     ])
 
     travelImages.value = travelImagesRes.data

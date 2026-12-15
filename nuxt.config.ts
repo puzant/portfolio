@@ -47,8 +47,12 @@ export default defineNuxtConfig({
     }
   },
   runtimeConfig: {
+    mediumIntegrationToken: '',
+    myEmailAddressPassword: '',
+
     public: {
       apiUrl: '',
+      myEmailAddress: '',
       emailjsServiceId: '',
       emailjsTemplateId: '',
       emailjsPublicId: ''

@@ -6,7 +6,7 @@
     </div>
 
     <div class="case-studies-container">
-      <a class="case-study" v-for="study in sortedCaseStudies" :key="study.id" :href="study.link" target="_blank" rel="noopener noreferrer">
+      <NuxtLink class="case-study" v-for="study in sortedCaseStudies" :key="study.id" :to="`/case-studies/${study.slug}`">
         <div class="case-study__preview">
           <img :src="study.cover" :alt="study.title" loading="lazy">
         </div>
@@ -20,7 +20,7 @@
             <img src="~/assets/icons/arrow-up-right.svg" alt="open case study">
           </div>
         </div>
-      </a>
+      </NuxtLink>
     </div>
   </div>
 </template>

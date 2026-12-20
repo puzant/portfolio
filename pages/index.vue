@@ -22,6 +22,14 @@
 <script setup>
 import { onMounted, onUnmounted, ref, computed, nextTick } from 'vue'
 
+const { data: caseStudiesData } = await useAsyncData('case-studies-list', () =>
+  queryContent('/case-studies')
+    .where({ _extension: 'md' })
+    .only(['id', 'slug', 'title', 'description', 'cover', 'published', 'order'])
+    .sort({ order: 1 })
+    .find()
+)
+
 const navigationRef = ref(null)
 const verticalNavigationRef = ref(null)
 const projectsRef = ref(null)
@@ -38,7 +46,7 @@ const viewedSection = ref('#about')
 const projects = ref([])
 const publications = ref([])
 const travelImages = ref([])
-const caseStudies = ref([])
+const caseStudies = computed(() => caseStudiesData.value || [])
 
 let observer = null
 let navObserver = null
@@ -54,11 +62,10 @@ async function fetchData() {
   }
 
   loading.value = true
-  const [projectsRes, publicationsRes, travelImagesRes, caseStudiesRes] = await Promise.allSettled([
+  const [projectsRes, publicationsRes, travelImagesRes] = await Promise.allSettled([
     $fetch(`${base}/v1/projects`),
     $fetch(`${base}/v1/publications`),
-    $fetch(`${base}/v1/travel-images`),
-    $fetch(`${base}/v1/case-studies`)
+    $fetch(`${base}/v1/travel-images`)
   ])
 
   if (projectsRes.status === 'fulfilled') projects.value = projectsRes.value?.data || []
@@ -69,9 +76,6 @@ async function fetchData() {
 
   if (travelImagesRes.status === 'fulfilled') travelImages.value = travelImagesRes.value?.data || []
   else console.error('Failed to fetch travel images', travelImagesRes.reason)
-
-  if (caseStudiesRes.status === 'fulfilled') caseStudies.value = caseStudiesRes.value?.data || []
-  else console.error('Failed to fetch case studies', caseStudiesRes.reason)
 
   loading.value = false
 }

@@ -20,7 +20,8 @@ export default defineNuxtConfig({
         { property: 'og:description', content: 'Tech consultant and full stack engineer helping teams modernize systems, strengthen architecture, and ship software faster.' },
         { property: 'og:image', content: 'https://puzant.netlify.app/portfolio-screenshot-2.png' },
         { property: 'og:url', content: 'https://puzant.netlify.app/' },
-        { property: 'og:type', content: 'website' }
+        { property: 'og:type', content: 'website' },
+        { name: 'google-site-verification', content: 'fZ3Ten_pN8wgf4QIyI9Fs61-INFP6d8Y5ki_pN3eJR8' } 
       ],
       link: [
         { rel: 'canonical', href: 'https://puzant.netlify.app/' },
